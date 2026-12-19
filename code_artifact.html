@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اهلا بكم في مسابقات محمدالسعيد بازار ستور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#F1F5F9',
+              100: '#E2E8F0',
+              600: '#1E3A8A',
+              700: '#172554',
+              800: '#0F172A',
+              900: '#090D16'
+            },
+            accent: {
+              100: '#FEF3C7',
+              400: '#FBBF24',
+              500: '#D97706',
+              600: '#B45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    @keyframes pulseDraw {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .raffle-spin {
+      animation: pulseDraw 0.22s infinite alternate;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-brand-800 text-accent-400 border border-accent-400/40 flex items-center justify-center font-extrabold text-lg shadow-xs">
+          🏆
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-sm sm:text-lg font-extrabold text-brand-800 leading-tight truncate">اهلا بكم في مسابقات محمدالسعيد بازار ستور</h1>
+          <p id="headerSubtitle" class="text-[11px] text-slate-500 font-semibold">مسابقات أسبوعية وشهرية • قرعة علنية شفافة • تسلية ومعرفة</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="copyShareLink()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-accent-100 hover:bg-accent-400/30 text-brand-800 border border-accent-400/50 transition flex items-center gap-1">
+          <span>🔗</span>
+          <span class="hidden sm:inline">نسخ الرابط</span>
+        </button>
+        <button onclick="switchMode('public')" id="tabPublicBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-800 text-white transition">
+          صفحة المسابقة
+        </button>
+        <button onclick="openAdminPinModal()" id="tabAdminBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center gap-1.5">
+          <span id="adminLockBadge">🔒</span>
+          <span>لوحة الإدارة</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- إشعار سريع (Toast) -->
+  <div id="toastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 hidden">
+    <div id="toastCard" class="rounded-2xl px-4 py-3 bg-brand-800 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center justify-between gap-2">
+      <span id="toastText">تم</span>
+      <button onclick="closeToast()" class="text-slate-300 hover:text-white px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+    <!-- ==================== واجهة المشاركين والجمهور ==================== -->
+    <section id="publicSection" class="space-y-6">
+
+      <!-- شريط الحالة والعدّادات اللحظية -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- حالة المسابقة -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500">حالة المسابقة الحالية</span>
+            <span id="contestStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">جارية</span>
+          </div>
+          <div id="contestRoundTitle" class="text-base sm:text-lg font-extrabold text-brand-800 mt-2">المسابقة الأسبوعية الأولى</div>
+          <div id="contestCycleMeta" class="text-xs text-slate-500 mt-1">النوع: أسبوعية • التجديد التلقائي: مفعل</div>
+        </div>
+
+        <!-- عدّاد المشتركين الفعليين -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between">
+          <span class="text-xs font-bold text-slate-500">عدد المشتركين الفعليين (الأسماء الفريدة)</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="publicUniqueCount" class="text-2xl sm:text-3xl font-extrabold text-brand-800">0</span>
+            <span id="publicTotalAttemptsText" class="text-xs text-slate-500 font-semibold">إجمالي المحاولات: 0</span>
+          </div>
+          <span id="publicBlockedAttemptsText" class="text-[11px] text-amber-700 font-semibold mt-1">محاولات مكررة ممنوعة: 0</span>
+        </div>
+
+        <!-- ساعة عدّاد الوقت -->
+        <div class="bg-brand-800 text-white rounded-2xl p-4 shadow-xs border border-accent-400/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="countdownLabel" class="text-xs font-bold text-amber-200">الوقت المتبقي لإعلان النتيجة</span>
+            <span id="announceTimeShort" class="text-[11px] text-accent-400 font-semibold">--:--</span>
+          </div>
+          <div id="countdownClockDisplay" class="text-xl sm:text-2xl font-extrabold tracking-wide text-accent-400 mt-2 font-mono">
+            00:00:00:00
+          </div>
+          <div id="countdownSubNote" class="text-[11px] text-slate-200/80 mt-1">
+            من بداية المسابقة حتى موعد إعلان النتيجة
+          </div>
+        </div>
+      </div>
+
+      <!-- إعلان الفائز الشفاف (يظهر عند اختيار فائز) -->
+      <div id="publicWinnerBanner" class="hidden bg-gradient-to-l from-amber-50 via-white to-slate-50 border-2 border-accent-400 rounded-3xl p-5 shadow-xs space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-accent-400 text-brand-900 text-xs font-extrabold">🏆 إعلان نتيجة القرعة العلنية بشفافية</span>
+          <span id="winnerTimestampText" class="text-xs text-slate-500 font-semibold"></span>
+        </div>
+        <h2 id="winnerNameDisplay" class="text-xl sm:text-2xl font-extrabold text-brand-800"></h2>
+        <p id="winnerContactDisplay" class="text-xs font-bold text-slate-600"></p>
+        <p id="winnerStatsSummary" class="text-xs sm:text-sm text-slate-700 font-semibold"></p>
+      </div>
+
+      <!-- بطاقة أسئلة المسابقة وإرسال الإجابة -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-brand-800">أسئلة المسابقة وإرسال المشاركة</h2>
+            <p class="text-xs text-slate-500">أجب عن الأسئلة وسجّل بياناتك بدقة للمشاركة في حصر الإجابات الصحيحة والقرعة العلنية.</p>
+          </div>
+          <span id="questionsCountBadge" class="px-3 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 text-xs font-extrabold">0 أسئلة</span>
+        </div>
+
+        <div id="publicQuestionsContainer" class="space-y-4"></div>
+
+        <form id="entryForm" onsubmit="handleEntrySubmit(event)" class="pt-2 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="entrantNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">الاسم الثلاثي أو الكامل للمشارك *</label>
+              <input id="entrantNameInput" type="text" required placeholder="مثال: محمد أحمد محمود" class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+            </div>
+            <div>
+              <label for="entrantContactInput" class="block text-xs font-extrabold text-slate-700 mb-1">رقم هاتف أو حساب إنستاباي / واتساب (اختياري)</label>
+              <input id="entrantContactInput" type="text" placeholder="مثال: 010xxxxxxxx أو user@instapay" class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div id="entryAnswersInputs" class="space-y-3"></div>
+
+          <div>
+            <label for="entrantCommentInput" class="block text-xs font-extrabold text-slate-700 mb-1">رأي أو تعليق للمشارك (اختياري)</label>
+            <input id="entrantCommentInput" type="text" placeholder="شاركنا رأيك في المسابقة أو اقترح فكرة..." class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+
+          <div id="entryClosedNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm font-bold text-amber-900">
+            تم إغلاق استقبال الإجابات لهذه الجولة أو انتهى وقتها؛ يمكنك متابعة النتيجة والقرعة بالأعلى أو انتظار الجولة الجديدة.
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-slate-500">🛡️ يُمنع تلقائياً تكرار الاسم أو رقم التواصل أو الجهاز في نفس الجولة.</span>
+            <button id="submitEntryBtn" type="submit" class="px-6 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-sm font-extrabold transition shadow-xs">
+              إرسال الإجابة والمشاركة
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ركن التسلية والمعرفة (نسخ ولصق من الإدارة) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-brand-800">ركن التسلية والمعرفة</h2>
+            <p class="text-xs text-slate-500">مجموعات قصصية، حِكم، معلومات عامة، معلومات صحية، وفقرات منوعة للقراءة الممتعة.</p>
+          </div>
+          <div id="entertainmentCategoryTabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="entertainmentCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="emptyEntertainmentMsg" class="hidden text-center py-8 text-xs text-slate-500">
+          لا توجد فقرات منشورة في هذا القسم حالياً.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== لوحة تحكم الإدارة (محمية برقم سري) ==================== -->
+    <section id="adminSection" class="hidden space-y-6">
+
+      <!-- رأس الإدارة ورابط المشاركة الواحد + النسخ الاحتياطي JSON -->
+      <div class="bg-brand-800 text-white rounded-3xl p-5 sm:p-6 shadow-sm border border-accent-400/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-accent-400/20 text-accent-400 text-xs font-extrabold mb-1.5">
+              لوحة تحكم المالك فقط
+            </span>
+            <h2 class="text-xl font-extrabold">إدارة المسابقات، الفرز، القرعة العلنية والمحتوى</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold transition">
+              ⬇️ تصدير JSON
+            </button>
+            <button onclick="triggerImportBackup()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold transition">
+              ⬆️ استيراد JSON
+            </button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" onchange="handleImportBackup(event)" class="hidden" />
+            <button onclick="renewContestRound(true)" class="px-4 py-2 rounded-xl bg-accent-400 hover:bg-accent-500 text-brand-900 text-xs font-extrabold transition">
+              🔄 تجديد جولة جديدة الآن
+            </button>
+            <button onclick="lockAdminMode()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
+              قفل الإدارة 🔒
+            </button>
+          </div>
+        </div>
+
+        <!-- رابط المشاركة الواحد -->
+        <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="block text-[11px] text-amber-200 font-bold">الرابط المباشر للمسابقة (يفتح للمشاركين بينما تبقى لوحة الإدارة محمية برقمك السري):</span>
+            <input id="shareableLinkInput" type="text" readonly class="mt-1 w-full bg-transparent text-xs sm:text-sm font-mono text-accent-400 font-bold focus:outline-none truncate" />
+          </div>
+          <button onclick="copyShareLink()" class="shrink-0 px-4 py-2 rounded-xl bg-accent-400 text-brand-900 hover:bg-accent-500 text-xs font-extrabold transition">
+            📋 نسخ الرابط
+          </button>
+        </div>
+      </div>
+
+      <!-- مؤشرات الإدارة السريعة -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <span class="text-xs text-slate-500 font-bold">مشتركون فعليون (فريدون)</span>
+          <div id="adminUniqueCount" class="text-2xl font-extrabold text-brand-800 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <span class="text-xs text-slate-500 font-bold">إجابات صحيحة (وعددها/نسبتها)</span>
+          <div id="adminCorrectCount" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div id="adminCorrectRatio" class="text-[11px] text-slate-500 font-bold mt-0.5">النسبة: 0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <span class="text-xs text-slate-500 font-bold">محاولات مكررة ممنوعة</span>
+          <div id="adminDuplicateCount" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <span class="text-xs text-slate-500 font-bold">إجمالي كل المحاولات</span>
+          <div id="adminTotalRawCount" class="text-2xl font-extrabold text-brand-800 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- ١. إعداد المسابقة والأسئلة والتجديد التلقائي -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 class="text-lg font-extrabold text-brand-800">١. إعداد المسابقة، الأسئلة، التوقيت والتجديد</h3>
+          <p class="text-xs text-slate-500">اكتب الأسئلة (نصية أو اختيارات متعددة) بحرية، حدد الإجابات النموذجية للحصر التلقائي أو اترك السؤال مفتوحاً، واضبط أسبوعية أو شهرية أو مخصصة.</p>
+        </div>
+
+        <form onsubmit="saveContestConfig(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label for="cfgRoundTitle" class="block text-xs font-bold text-slate-700 mb-1">اسم / عنوان الجولة *</label>
+              <input id="cfgRoundTitle" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgFrequency" class="block text-xs font-bold text-slate-700 mb-1">دورية المسابقة</label>
+              <select id="cfgFrequency" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+                <option value="weekly">أسبوعية (كل ٧ أيام)</option>
+                <option value="monthly">شهرية (كل ٣٠ يوماً)</option>
+                <option value="custom">مخصصة حسب التوقيت</option>
+              </select>
+            </div>
+            <div>
+              <label for="cfgStartTime" class="block text-xs font-bold text-slate-700 mb-1">بداية المسابقة *</label>
+              <input id="cfgStartTime" type="datetime-local" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label for="cfgAnnounceTime" class="block text-xs font-bold text-slate-700 mb-1">موعد إعلان النتيجة *</label>
+              <input id="cfgAnnounceTime" type="datetime-local" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
+              <input id="cfgAutoRenew" type="checkbox" class="rounded accent-brand-800 w-4 h-4" />
+              <span>تجديد تلقائي للجولة والأسئلة عند انتهاء موعد الإعلان</span>
+            </label>
+            <button type="button" onclick="generateAutoSampleQuestion()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-900 text-xs font-extrabold transition">
+              ✨ توليد سؤال تلقائي مقترح
+            </button>
+          </div>
+
+          <!-- قائمة الأسئلة الحرة -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">أسئلة المسابقة والإجابة الصحيحة (اختياري):</span>
+              <button type="button" onclick="addQuestionRow()" class="px-3 py-1.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-extrabold transition">
+                + إضافة سؤال
+              </button>
+            </div>
+            <div id="questionEditorList" class="space-y-3"></div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-sm font-extrabold transition">
+              حفظ إعدادات المسابقة والأسئلة
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ٢. فرز الأسماء، حصر الإجابات الصحيحة، والقرعة العلنية -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-brand-800">٢. فرز الأسماء، حصر الصحيحة والقرعة العلنية</h3>
+            <p class="text-xs text-slate-500">فرز الأسماء وحساب عددها ونسبة الصحيحة، ثم إجراء قرعة علنية شفافة مع إمكانية إعادة القرعة.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="raffleAllValidCheckbox" type="checkbox" class="accent-brand-800" />
+              <span>إشراك كل المشتركين الفعليين (وليس الصحيحة فقط)</span>
+            </label>
+            <button onclick="runPublicRaffle()" class="px-4 py-2 rounded-xl bg-accent-400 hover:bg-accent-500 text-brand-900 text-xs sm:text-sm font-extrabold transition shadow-xs">
+              🎲 بدء / إعادة القرعة العلنية
+            </button>
+          </div>
+        </div>
+
+        <!-- شاشة القرعة المتحركة وإعلان الفائز -->
+        <div id="raffleStageBox" class="rounded-2xl bg-brand-800 text-white border border-accent-400/40 p-5 text-center space-y-2">
+          <div class="text-xs text-amber-200 font-bold">منصة القرعة العلنية والشفافية</div>
+          <div id="raffleRollerText" class="text-xl sm:text-2xl font-extrabold text-accent-400 py-2">
+            جاهز لإجراء القرعة بين المؤهلين
+          </div>
+          <div id="raffleAuditDetails" class="text-xs text-slate-200"></div>
+        </div>
+
+        <!-- أدوات فرز وبحث في الأسماء -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="entriesFilterSelect" onchange="renderAdminEntriesTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+              <option value="unique_all">المشتركون الفعليون (الفرز الأساسي)</option>
+              <option value="correct_only">الإجابات الصحيحة فقط</option>
+              <option value="duplicates">المحاولات المكررة / الممنوعة</option>
+              <option value="all_raw">كل المحاولات</option>
+            </select>
+            <select id="entriesSortSelect" onchange="renderAdminEntriesTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+              <option value="name_asc">فرز أبجدي (أ - ي)</option>
+              <option value="newest">الأحدث أولاً</option>
+              <option value="correct_first">حسب صحة الإجابة</option>
+            </select>
+          </div>
+          <input id="entriesSearchInput" type="text" oninput="renderAdminEntriesTable()" placeholder="بحث بالاسم أو وسيلة التواصل..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-60" />
+        </div>
+
+        <!-- جدول الأسماء المفروزة -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+                <th class="py-2.5 px-3 font-extrabold">#</th>
+                <th class="py-2.5 px-3 font-extrabold">الاسم المفروز</th>
+                <th class="py-2.5 px-3 font-extrabold">وسيلة التواصل</th>
+                <th class="py-2.5 px-3 font-extrabold">الإجابات والرأي</th>
+                <th class="py-2.5 px-3 font-extrabold">الحالة</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="adminEntriesBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+          <div id="emptyEntriesNotice" class="hidden text-center py-6 text-xs text-slate-500">لا توجد مشاركات مطابقة للفرز الحالي.</div>
+        </div>
+      </div>
+
+      <!-- ٣. مكان النسخ واللصق السريع للتسلية والمعرفة + إعدادات الرقم السري والربط -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- نسخ ولصق المحتوى الترفيهي والمعرفي (7 أعمدة) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-brand-800">٣. نسخ ولصق موضوعات للتسلية والمعرفة</h3>
+            <p class="text-xs text-slate-500">انسخ أي قصة أو حكمة أو معلومة عامة أو صحية من أي مصدر والصقها هنا لتظهر فوراً للمشاركين.</p>
+          </div>
+
+          <form onsubmit="addEntertainmentItem(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="entTitleInput" class="block text-xs font-bold text-slate-700 mb-1">عنوان الفقرة *</label>
+                <input id="entTitleInput" type="text" required placeholder="مثال: قصة قصيرة أو فائدة صحية سريعة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="entCategorySelect" class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
+                <select id="entCategorySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+                  <option value="قصص">قصص</option>
+                  <option value="حكم">حكم</option>
+                  <option value="معلومات عامة">معلومات عامة</option>
+                  <option value="معلومات صحية">معلومات صحية</option>
+                  <option value="منوعات">منوعات</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="entContentTextarea" class="block text-xs font-bold text-slate-700">الصق النص هنا *</label>
+                <button type="button" onclick="quickPasteEntertainment()" class="text-xs font-extrabold text-brand-800 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg transition">
+                  📋 لصق من الحافظة
+                </button>
+              </div>
+              <textarea id="entContentTextarea" rows="4" required placeholder="الصق ما نسخته من أي جهة هنا..." class="w-full rounded-2xl border border-slate-300 p-3.5 text-sm leading-relaxed"></textarea>
+            </div>
+
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold transition">
+              + حفظ ونشر في ركن التسلية
+            </button>
+          </form>
+
+          <div id="adminEntertainmentList" class="divide-y divide-slate-100 border-t border-slate-100 pt-2"></div>
+        </div>
+
+        <!-- إعدادات الرقم السري والربط السحابي (5 أعمدة) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-brand-800">٤. الرقم السري والربط السحابي</h3>
+            <p class="text-xs text-slate-500">تخصيص العنوان والرقم السري للإدارة أو ربط قاعدة البيانات السحابية.</p>
+          </div>
+
+          <form onsubmit="saveSecuritySettings(event)" class="space-y-3">
+            <div>
+              <label for="cfgPlatformTitle" class="block text-xs font-bold text-slate-700 mb-1">عنوان المنصة الرئيسي</label>
+              <input id="cfgPlatformTitle" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgAdminPin" class="block text-xs font-bold text-slate-700 mb-1">الرقم السري للتحكم (الافتراضي: 1234)</label>
+              <input id="cfgAdminPin" type="text" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold py-2.5 transition">
+              حفظ العنوان والرقم السري
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">حالة قاعدة البيانات السحابية:</span>
+              <span id="cloudStatusBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">تخزين محلي سريع</span>
+            </div>
+            <div id="cloudUserIdBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 break-all">
+              معرّف الجلسة السحابية: <span id="cloudUserIdText" class="font-mono font-bold text-brand-800"></span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              يعمل التطبيق فوراً ومجاناً محلياً، ويمكنك لصق إعدادات السحابة JSON هنا للمزامنة المباشرة:
+            </p>
+            <textarea id="firebaseConfigInput" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full rounded-xl border border-slate-300 p-2.5 text-[11px] font-mono"></textarea>
+            <div class="flex gap-2">
+              <button type="button" onclick="connectFirebaseConfig()" class="flex-1 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-extrabold py-2 transition">
+                ربط وتشغيل السحابة
+              </button>
+              <button type="button" onclick="disconnectFirebaseConfig()" class="px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 transition">
+                فصل
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- نافذة إدخال الرقم السري للإدارة -->
+  <div id="adminPinModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="text-center space-y-1">
+        <div class="text-2xl">🔐</div>
+        <h3 class="text-lg font-extrabold text-brand-800">دخول لوحة الإدارة</h3>
+        <p class="text-xs text-slate-500">أدخل الرقم السري الخاص بك (الافتراضي: <span class="font-bold text-slate-700">1234</span>)</p>
+      </div>
+      <form onsubmit="submitAdminPin(event)" class="space-y-3">
+        <input id="pinInputField" type="password" required placeholder="الرقم السري" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-base font-extrabold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-sm font-extrabold py-2.5 transition">دخول</button>
+          <button type="button" onclick="closeAdminPinModal()" class="px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (اختياري ومُفعّل عند إدخال إعدادات المشروع) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const envAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const envFirebaseConfigRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
+    const envInitialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+    window.__firebaseBridge = {
+      getEnvConfig() {
+        if (!envFirebaseConfigRaw) return null;
+        try {
+          return typeof envFirebaseConfigRaw === 'string' ? JSON.parse(envFirebaseConfigRaw) : envFirebaseConfigRaw;
+        } catch {
+          return null;
+        }
+      },
+      async connect(configObj, onRemoteSync, isEnvAuto = false) {
+        const app = initializeApp(configObj, 'contest_club_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let cred;
+        if (isEnvAuto && envInitialAuthToken) {
+          cred = await signInWithCustomToken(auth, envInitialAuthToken);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+
+        const uid = cred?.user?.uid || auth.currentUser?.uid || '';
+        const docRef = isEnvAuto
+          ? doc(db, 'artifacts', envAppId, 'public', 'data', 'contest_platform', 'main_state')
+          : doc(db, 'contest_platform', 'main_state');
+
+        const unsubscribe = onSnapshot(
+          docRef,
+          (snap) => {
+            if (snap.exists() && typeof onRemoteSync === 'function') {
+              onRemoteSync(snap.data());
+            }
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+          }
+        );
+
+        return {
+          userId: uid,
+          async save(payload) {
+            await setDoc(docRef, payload, { merge: true });
+          },
+          unsubscribe
+        };
+      }
+    };
+  </script>
+
+  <script>
+    /**
+     * مفاتيح التخزين المحلي وهوية الجهاز لمنع التكرار
+     */
+    const KEYS = {
+      STATE: 'bazar_store_contest_v1',
+      DEVICE_ID: 'bazar_store_device_id_v1',
+      ADMIN_SESSION: 'bazar_store_admin_unlocked_v1',
+      FB_CONFIG: 'bazar_store_fb_config_v1'
+    };
+
+    const PLATFORM_DEFAULT_TITLE = 'اهلا بكم في مسابقات محمدالسعيد بازار ستور';
+
+    function getDeviceToken() {
+      let token = localStorage.getItem(KEYS.DEVICE_ID);
+      if (!token) {
+        token = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        localStorage.setItem(KEYS.DEVICE_ID, token);
+      }
+      return token;
+    }
+
+    function toInputDateTime(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function createDefaultState() {
+      const now = new Date();
+      const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      return {
+        platformTitle: PLATFORM_DEFAULT_TITLE,
+        adminPin: '1234',
+        roundNumber: 1,
+        contest: {
+          title: 'المسابقة الأسبوعية الأولى',
+          frequency: 'weekly',
+          autoRenew: true,
+          startTime: toInputDateTime(now),
+          announceTime: toInputDateTime(nextWeek),
+          questions: [
+            {
+              id: 'q_1',
+              type: 'choice',
+              text: 'ما الكوكب المعروف بالكوكب الأحمر في مجموعتنا الشمسية؟',
+              options: ['المريخ', 'زحل', 'عطارد', 'نبتون'],
+              correctAnswer: 'المريخ'
+            }
+          ]
+        },
+        entries: [],
+        winner: null,
+        entertainment: [
+          {
+            id: 'ent_1',
+            category: 'قصص',
+            title: 'قصة قصيرة: أثر الكلمة الطيفة',
+            content: 'مرّ شاب بموقف صعب وكاد يتراجع عن حلمه، فالتقى بمعلمه القديم الذي قال له جملة بسيطة: "أنا واثق أنك ستصل". تلك الجملة أعادت له الحماس وأكمل طريقه بنجاح.'
+          },
+          {
+            id: 'ent_2',
+            category: 'حكم',
+            title: 'حكمة سريعة',
+            content: 'الخطوات الصغيرة الثابتة تصنع الفارق الكبير؛ لا تستصغر جهداً يومياً مهما بدا بسيطاً.'
+          },
+          {
+            id: 'ent_3',
+            category: 'معلومات صحية',
+            title: 'فائدة صحية لتركيز أفضل',
+            content: 'شرب كوب من الماء عند الاستيقاظ وأخذ استراحة قصيرة للعين كل ساعة يقللان الإجهاد الذهني أثناء القراءة أو العمل.'
+          },
+          {
+            id: 'ent_4',
+            category: 'معلومات عامة',
+            title: 'معلومة عامة ممتعة',
+            content: 'العسل الطبيعي هو الطعام الوحيد الذي لا يفسد بسهولة إذا حُفظ بإحكام بعيداً عن الرطوبة.'
+          }
+        ]
+      };
+    }
+
+    let appState = loadInitialState();
+    let isAdminUnlocked = sessionStorage.getItem(KEYS.ADMIN_SESSION) === '1';
+    let selectedEntCategory = 'الكل';
+    let cloudClient = null;
+    let isApplyingRemote = false;
+
+    function applyRemoteState(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      isApplyingRemote = true;
+      appState = {
+        ...createDefaultState(),
+        ...remoteData,
+        platformTitle: remoteData.platformTitle || PLATFORM_DEFAULT_TITLE,
+        contest: {
+          ...createDefaultState().contest,
+          ...(remoteData.contest || {})
+        }
+      };
+      try {
+        localStorage.setItem(KEYS.STATE, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Local mirror save error:', e);
+      }
+      renderAll();
+      isApplyingRemote = false;
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(KEYS.STATE);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          platformTitle: parsed.platformTitle || PLATFORM_DEFAULT_TITLE,
+          contest: {
+            ...def.contest,
+            ...(parsed.contest || {})
+          }
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    async function persistState(showCloudError = false) {
+      try {
+        localStorage.setItem(KEYS.STATE, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Local save error:', e);
+      }
+      if (cloudClient && !isApplyingRemote) {
+        try {
+          await cloudClient.save(appState);
+        } catch (err) {
+          console.error('Cloud sync error:', err);
+          if (showCloudError) showToast('تعذر المزامنة مع السحابة حالياً', 'error');
+        }
+      }
+    }
+
+    function exportBackupJson() {
+      try {
+        const dataStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bazar-contest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية بنجاح');
+      } catch (e) {
+        console.error(e);
+        showToast('تعذر تصدير النسخة الاحتياطية', 'error');
+      }
+    }
+
+    function triggerImportBackup() {
+      const inp = document.getElementById('importJsonInput');
+      if (inp) inp.click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !parsed.contest) {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+            return;
+          }
+          const def = createDefaultState();
+          appState = {
+            ...def,
+            ...parsed,
+            platformTitle: parsed.platformTitle || PLATFORM_DEFAULT_TITLE,
+            contest: {
+              ...def.contest,
+              ...(parsed.contest || {})
+            }
+          };
+          await persistState(true);
+          renderAll();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch (err) {
+          console.error(err);
+          showToast('تعذر قراءة ملف JSON', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function applyPlatformTitle() {
+      const titleText = (appState.platformTitle || PLATFORM_DEFAULT_TITLE).trim();
+      document.title = titleText;
+      const headerEl = document.getElementById('headerTitle');
+      if (headerEl) headerEl.textContent = titleText;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeArabicText(str = '') {
+      return String(str)
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآا]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/\s+/g, ' ');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, variant = 'ok') {
+      const box = document.getElementById('toastBox');
+      const card = document.getElementById('toastCard');
+      document.getElementById('toastText').textContent = msg;
+      card.className = 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl flex items-center justify-between gap-2 ' +
+        (variant === 'error' ? 'bg-rose-700 text-white' : 'bg-brand-800 text-white');
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function closeToast() {
+      document.getElementById('toastBox').classList.add('hidden');
+    }
+
+    /**
+     * تقييم إجابة المشترك وحصر الإجابات الصحيحة ومنع التكرار
+     */
+    function evaluateAnswers(userAnswers = []) {
+      const questions = appState.contest.questions || [];
+      const gradable = questions.filter((q) => (q.correctAnswer || '').trim().length > 0);
+      if (gradable.length === 0) {
+        return { isCorrect: true, scoreText: 'سؤال مفتوح / استطلاعي', hasAnswerKey: false };
+      }
+      let correctCount = 0;
+      gradable.forEach((q) => {
+        const idx = questions.findIndex((item) => item.id === q.id);
+        const given = normalizeArabicText(userAnswers[idx] || '');
+        const expected = normalizeArabicText(q.correctAnswer || '');
+        if (given && expected && given === expected) {
+          correctCount++;
+        }
+      });
+      const allCorrect = correctCount === gradable.length;
+      return {
+        isCorrect: allCorrect,
+        scoreText: `${correctCount}/${gradable.length} صحيح`,
+        hasAnswerKey: true
+      };
+    }
+
+    function analyzeEntries() {
+      const seenKeys = new Set();
+      const uniqueValid = [];
+      const duplicates = [];
+
+      const ordered = [...(appState.entries || [])].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      for (const item of ordered) {
+        const normName = normalizeArabicText(item.name);
+        const normContact = normalizeArabicText(item.contact);
+        const nameKey = normName ? `name__${normName}` : '';
+        const contactKey = normContact ? `contact__${normContact}` : '';
+        const devKey = item.deviceId ? `dev__${item.deviceId}` : '';
+
+        const isDup =
+          (nameKey && seenKeys.has(nameKey)) ||
+          (contactKey && seenKeys.has(contactKey)) ||
+          (devKey && seenKeys.has(devKey));
+
+        if (isDup) {
+          duplicates.push({ ...item, reason: 'تكرار الاسم أو وسيلة التواصل أو الجهاز' });
+        } else {
+          if (nameKey) seenKeys.add(nameKey);
+          if (contactKey) seenKeys.add(contactKey);
+          if (devKey) seenKeys.add(devKey);
+          uniqueValid.push(item);
+        }
+      }
+
+      const correctValid = uniqueValid.filter((e) => e.isCorrect);
+      return {
+        raw: appState.entries || [],
+        uniqueValid,
+        duplicates,
+        correctValid
+      };
+    }
+
+    /**
+     * التحقق من حالة المسابقة والتجديد التلقائي عند انتهاء الوقت
+     */
+    function getContestPhase() {
+      const now = Date.now();
+      const startMs = new Date(appState.contest.startTime).getTime();
+      const announceMs = new Date(appState.contest.announceTime).getTime();
+
+      if (appState.winner) {
+        return { phase: 'announced', label: 'تم إعلان الفائز', pillClass: 'bg-amber-100 text-amber-900', startMs, announceMs, now };
+      }
+      if (!isNaN(announceMs) && now >= announceMs) {
+        return { phase: 'pending_result', label: 'بانتظار إعلان النتيجة', pillClass: 'bg-sky-100 text-sky-900', startMs, announceMs, now };
+      }
+      if (!isNaN(startMs) && now < startMs) {
+        return { phase: 'upcoming', label: 'تبدأ قريباً', pillClass: 'bg-slate-100 text-slate-700', startMs, announceMs, now };
+      }
+      return { phase: 'active', label: 'جارية الآن', pillClass: 'bg-emerald-100 text-emerald-800', startMs, announceMs, now };
+    }
+
+    function checkAutoRenewalIfNeeded() {
+      if (!appState.contest.autoRenew || appState.winner) return;
+      const announceMs = new Date(appState.contest.announceTime).getTime();
+      if (!isNaN(announceMs) && Date.now() >= announceMs) {
+        renewContestRound(false);
+      }
+    }
+
+    function renewContestRound(isManual = true) {
+      const now = new Date();
+      const freq = appState.contest.frequency || 'weekly';
+      const daysToAdd = freq === 'monthly' ? 30 : 7;
+      const nextAnnounce = new Date(now.getTime() + daysToAdd * 24 * 60 * 60 * 1000);
+
+      appState.roundNumber = (appState.roundNumber || 1) + 1;
+      const cycleWord = freq === 'monthly' ? 'الشهرية' : freq === 'weekly' ? 'الأسبوعية' : 'الجديدة';
+      appState.contest.title = `المسابقة ${cycleWord} #${appState.roundNumber}`;
+      appState.contest.startTime = toInputDateTime(now);
+      appState.contest.announceTime = toInputDateTime(nextAnnounce);
+      appState.entries = [];
+      appState.winner = null;
+
+      persistState();
+      renderAll();
+      if (isManual) showToast(`تم بدء الجولة #${appState.roundNumber} وتصفير عداد الجولة الجديدة`);
+    }
+
+    /**
+     * ساعة العدّاد الزمنية
+     */
+    function updateCountdownClock() {
+      const info = getContestPhase();
+      const clockEl = document.getElementById('countdownClockDisplay');
+      const labelEl = document.getElementById('countdownLabel');
+      const subEl = document.getElementById('countdownSubNote');
+
+      let targetMs = info.announceMs;
+      if (info.phase === 'upcoming') {
+        labelEl.textContent = 'الوقت المتبقي لبداية المسابقة';
+        targetMs = info.startMs;
+        subEl.textContent = 'يبدأ استقبال الإجابات فور حلول الموعد';
+      } else if (info.phase === 'active') {
+        labelEl.textContent = 'الوقت المتبقي لإعلان النتيجة';
+        targetMs = info.announceMs;
+        subEl.textContent = 'من بداية المسابقة حتى موعد إعلان النتيجة';
+      } else if (info.phase === 'pending_result') {
+        labelEl.textContent = 'انتهى وقت الإرسال • بانتظار الإعلان';
+        clockEl.textContent = '00:00:00:00';
+        subEl.textContent = 'جاري فرز الإجابات وحسم القرعة العلنية';
+        return;
+      } else {
+        labelEl.textContent = 'منتهية • تم إعلان الفائز';
+        clockEl.textContent = 'مكتملة';
+        subEl.textContent = 'يمكن بدء جولة جديدة من لوحة الإدارة';
+        return;
+      }
+
+      if (isNaN(targetMs)) {
+        clockEl.textContent = '--:--:--:--';
+        return;
+      }
+
+      const diff = Math.max(0, targetMs - Date.now());
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      const pad = (n) => String(n).padStart(2, '0');
+      clockEl.textContent = `${pad(days)}:${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    /**
+     * التبديل بين صفحة المسابقة ولوحة الإدارة بالرقم السري
+     */
+    function switchMode(mode) {
+      const pubSec = document.getElementById('publicSection');
+      const admSec = document.getElementById('adminSection');
+      const pubBtn = document.getElementById('tabPublicBtn');
+      const admBtn = document.getElementById('tabAdminBtn');
+
+      if (mode === 'admin') {
+        if (!isAdminUnlocked) {
+          openAdminPinModal();
+          return;
+        }
+        pubSec.classList.add('hidden');
+        admSec.classList.remove('hidden');
+        admBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-800 text-white transition flex items-center gap-1.5';
+        pubBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 transition';
+        renderAdminView();
+      } else {
+        admSec.classList.add('hidden');
+        pubSec.classList.remove('hidden');
+        pubBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-800 text-white transition';
+        admBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center gap-1.5';
+        renderPublicView();
+      }
+    }
+
+    function openAdminPinModal() {
+      if (isAdminUnlocked) {
+        switchMode('admin');
+        return;
+      }
+      document.getElementById('pinInputField').value = '';
+      document.getElementById('adminPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInputField').focus(), 60);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('adminPinModal').classList.add('hidden');
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      const val = document.getElementById('pinInputField').value.trim();
+      if (val === String(appState.adminPin || '1234')) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(KEYS.ADMIN_SESSION, '1');
+        document.getElementById('adminLockBadge').textContent = '🔓';
+        closeAdminPinModal();
+        showToast('تم فتح لوحة الإدارة');
+        switchMode('admin');
+      } else {
+        showToast('الرقم السري غير صحيح', 'error');
+      }
+    }
+
+    function lockAdminMode() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(KEYS.ADMIN_SESSION);
+      document.getElementById('adminLockBadge').textContent = '🔒';
+      showToast('تم قفل لوحة الإدارة');
+      switchMode('public');
+    }
+
+    /**
+     * رسم واجهة المشاركين
+     */
+    function renderPublicView() {
+      applyPlatformTitle();
+      const stats = analyzeEntries();
+      const phaseInfo = getContestPhase();
+
+      const pill = document.getElementById('contestStatusPill');
+      pill.textContent = phaseInfo.label;
+      pill.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${phaseInfo.pillClass}`;
+
+      document.getElementById('contestRoundTitle').textContent = appState.contest.title;
+      const freqLabel = appState.contest.frequency === 'monthly' ? 'شهرية' : appState.contest.frequency === 'weekly' ? 'أسبوعية' : 'مخصصة';
+      document.getElementById('contestCycleMeta').textContent =
+        `النوع: ${freqLabel} • التجديد التلقائي: ${appState.contest.autoRenew ? 'مفعل' : 'يدوي'}`;
+
+      document.getElementById('publicUniqueCount').textContent = stats.uniqueValid.length;
+      document.getElementById('publicTotalAttemptsText').textContent = `إجمالي المحاولات: ${stats.raw.length}`;
+      document.getElementById('publicBlockedAttemptsText').textContent = `محاولات مكررة ممنوعة: ${stats.duplicates.length}`;
+
+      try {
+        const d = new Date(appState.contest.announceTime);
+        document.getElementById('announceTimeShort').textContent = isNaN(d.getTime())
+          ? ''
+          : d.toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        document.getElementById('announceTimeShort').textContent = '';
+      }
+
+      // إعلان الفائز الشفاف
+      const winnerBox = document.getElementById('publicWinnerBanner');
+      if (appState.winner) {
+        winnerBox.classList.remove('hidden');
+        document.getElementById('winnerNameDisplay').textContent = `الفائز: ${appState.winner.name}`;
+        document.getElementById('winnerContactDisplay').textContent = appState.winner.contact
+          ? `وسيلة التواصل المسجلة: ${appState.winner.contact}`
+          : '';
+        document.getElementById('winnerTimestampText').textContent = `تم الاختيار: ${appState.winner.announcedAt}`;
+        document.getElementById('winnerStatsSummary').textContent =
+          `إجمالي المشاركات: ${appState.winner.totalEntries} • المشتركون الفعليون: ${appState.winner.uniqueCount} • الإجابات الصحيحة: ${appState.winner.correctCount}`;
+      } else {
+        winnerBox.classList.add('hidden');
+      }
+
+      // عرض الأسئلة وخانات الإجابة (نصية أو اختيارات متعددة)
+      const qs = appState.contest.questions || [];
+      document.getElementById('questionsCountBadge').textContent = `${qs.length} ${qs.length === 1 ? 'سؤال' : 'أسئلة'}`;
+      const qContainer = document.getElementById('publicQuestionsContainer');
+      const ansInputs = document.getElementById('entryAnswersInputs');
+
+      qContainer.innerHTML = qs
+        .map((q, idx) => {
+          const isChoice = q.type === 'choice' && Array.isArray(q.options) && q.options.length > 0;
+          const optsHtml = isChoice
+            ? `<div class="mt-2 flex flex-wrap gap-1.5">${q.options
+                .map((opt) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">${escapeHtml(opt)}</span>`)
+                .join('')}</div>`
+            : '';
+          return `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-800">السؤال ${idx + 1}</span>
+                <span class="text-[11px] font-bold text-slate-500">${isChoice ? 'اختيارات متعددة' : 'إجابة نصية'}</span>
+              </div>
+              <p class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">${escapeHtml(q.text)}</p>
+              ${optsHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      ansInputs.innerHTML = qs
+        .map((q, idx) => {
+          const isChoice = q.type === 'choice' && Array.isArray(q.options) && q.options.length > 0;
+          if (isChoice) {
+            return `
+              <div>
+                <label for="ansField_${idx}" class="block text-xs font-bold text-slate-700 mb-1">اختر إجابتك عن السؤال ${idx + 1} *</label>
+                <select id="ansField_${idx}" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-600">
+                  <option value="">-- اختر الإجابة --</option>
+                  ${q.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')}
+                </select>
+              </div>
+            `;
+          }
+          return `
+            <div>
+              <label for="ansField_${idx}" class="block text-xs font-bold text-slate-700 mb-1">إجابتك عن السؤال ${idx + 1} *</label>
+              <input id="ansField_${idx}" type="text" required placeholder="اكتب إجابتك هنا..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+          `;
+        })
+        .join('');
+
+      const canSubmit = phaseInfo.phase === 'active';
+      document.getElementById('submitEntryBtn').disabled = !canSubmit;
+      document.getElementById('submitEntryBtn').classList.toggle('opacity-50', !canSubmit);
+      document.getElementById('submitEntryBtn').classList.toggle('cursor-not-allowed', !canSubmit);
+      document.getElementById('entryClosedNotice').classList.toggle('hidden', canSubmit);
+
+      updateCountdownClock();
+      renderEntertainmentSection();
+    }
+
+    /**
+     * إرسال إجابة المشترك مع منع التكرار والتلاعب
+     */
+    function handleEntrySubmit(e) {
+      e.preventDefault();
+      const phaseInfo = getContestPhase();
+      if (phaseInfo.phase !== 'active') {
+        showToast('التسجيل غير متاح حالياً في هذه الجولة', 'error');
+        return;
+      }
+
+      const name = document.getElementById('entrantNameInput').value.trim();
+      const contact = document.getElementById('entrantContactInput').value.trim();
+      const comment = document.getElementById('entrantCommentInput').value.trim();
+      const normName = normalizeArabicText(name);
+      const normContact = normalizeArabicText(contact);
+      const deviceId = getDeviceToken();
+
+      if (!normName) {
+        showToast('يرجى كتابة الاسم الثلاثي أو الكامل', 'error');
+        return;
+      }
+
+      const duplicateFound = (appState.entries || []).some((entry) => {
+        const sameName = normalizeArabicText(entry.name) === normName;
+        const sameContact = normContact && normalizeArabicText(entry.contact) === normContact;
+        const sameDevice = entry.deviceId === deviceId;
+        return sameName || sameContact || sameDevice;
+      });
+
+      if (duplicateFound) {
+        showToast('عذراً: تم تسجيل مشاركة سابقة بنفس الاسم أو وسيلة التواصل أو الجهاز في هذه الجولة', 'error');
+        return;
+      }
+
+      const qs = appState.contest.questions || [];
+      const answers = qs.map((_, idx) => {
+        const el = document.getElementById(`ansField_${idx}`);
+        return el ? el.value.trim() : '';
+      });
+
+      const evalResult = evaluateAnswers(answers);
+
+      appState.entries.push({
+        id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        contact,
+        comment,
+        deviceId,
+        answers,
+        isCorrect: evalResult.isCorrect,
+        scoreText: evalResult.scoreText,
+        createdAt: Date.now()
+      });
+
+      persistState();
+      document.getElementById('entryForm').reset();
+      renderPublicView();
+      showToast('تم تسجيل مشاركتك بنجاح في حصر المسابقة!');
+    }
+
+    /**
+     * ركن التسلية والمعرفة (قصص، حكم، معلومات عامة، معلومات صحية)
+     */
+    function renderEntertainmentSection() {
+      const cats = ['الكل', 'قصص', 'حكم', 'معلومات عامة', 'معلومات صحية', 'منوعات'];
+      const tabsEl = document.getElementById('entertainmentCategoryTabs');
+      tabsEl.innerHTML = cats
+        .map((c) => {
+          const active = selectedEntCategory === c;
+          return `
+            <button onclick="selectEntCategory('${escapeHtml(c)}')" class="px-3 py-1 rounded-xl text-xs font-extrabold transition ${
+              active ? 'bg-brand-800 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }">
+              ${escapeHtml(c)}
+            </button>
+          `;
+        })
+        .join('');
+
+      const list = (appState.entertainment || []).filter(
+        (item) => selectedEntCategory === 'الكل' || item.category === selectedEntCategory
+      );
+
+      const grid = document.getElementById('entertainmentCardsGrid');
+      const emptyMsg = document.getElementById('emptyEntertainmentMsg');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+
+      emptyMsg.classList.add('hidden');
+      grid.innerHTML = list
+        .map((item) => `
+          <article class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-brand-900 text-[11px] font-extrabold">${escapeHtml(item.category)}</span>
+            <h3 class="text-base font-extrabold text-brand-800">${escapeHtml(item.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</p>
+          </article>
+        `)
+        .join('');
+    }
+
+    function selectEntCategory(cat) {
+      selectedEntCategory = cat;
+      renderEntertainmentSection();
+    }
+
+    /**
+     * ==================== لوحة الإدارة ====================
+     */
+    function renderAdminView() {
+      const stats = analyzeEntries();
+      const uniqueLen = stats.uniqueValid.length;
+      const correctLen = stats.correctValid.length;
+      const ratioPct = uniqueLen > 0 ? Math.round((correctLen / uniqueLen) * 100) : 0;
+
+      document.getElementById('adminUniqueCount').textContent = uniqueLen;
+      document.getElementById('adminCorrectCount').textContent = correctLen;
+      document.getElementById('adminCorrectRatio').textContent = `النسبة من الفعليين: ${ratioPct}%`;
+      document.getElementById('adminDuplicateCount').textContent = stats.duplicates.length;
+      document.getElementById('adminTotalRawCount').textContent = stats.raw.length;
+
+      // رابط المشاركة الواحد
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      document.getElementById('shareableLinkInput').value = baseUrl;
+
+      // تعبئة حقول الإعدادات
+      document.getElementById('cfgRoundTitle').value = appState.contest.title || '';
+      document.getElementById('cfgFrequency').value = appState.contest.frequency || 'weekly';
+      document.getElementById('cfgStartTime').value = appState.contest.startTime || '';
+      document.getElementById('cfgAnnounceTime').value = appState.contest.announceTime || '';
+      document.getElementById('cfgAutoRenew').checked = Boolean(appState.contest.autoRenew);
+
+      document.getElementById('cfgPlatformTitle').value = appState.platformTitle || PLATFORM_DEFAULT_TITLE;
+      document.getElementById('cfgAdminPin').value = appState.adminPin || '1234';
+
+      renderQuestionEditorRows();
+      renderAdminEntriesTable();
+      renderAdminEntertainmentList();
+
+      if (appState.winner) {
+        document.getElementById('raffleRollerText').textContent = `🏆 الفائز: ${appState.winner.name}`;
+        document.getElementById('raffleAuditDetails').textContent =
+          `إجمالي المحاولات: ${appState.winner.totalEntries} • الفعليون: ${appState.winner.uniqueCount} • الصحيحة: ${appState.winner.correctCount} • ${appState.winner.announcedAt}`;
+      } else {
+        document.getElementById('raffleRollerText').textContent = 'جاهز لإجراء القرعة العلنية بين المؤهلين';
+        document.getElementById('raffleAuditDetails').textContent =
+          `المؤهلون للإجابات الصحيحة حالياً: ${correctLen} من أصل ${uniqueLen} مشترك فعلي (${ratioPct}%)`;
+      }
+    }
+
+    function copyShareLink() {
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const input = document.getElementById('shareableLinkInput');
+      if (input) input.value = baseUrl;
+      try {
+        if (input) {
+          input.select();
+          document.execCommand('copy');
+          showToast('تم نسخ رابط المشاركة المباشر');
+          return;
+        }
+      } catch {
+        // fallback
+      }
+      showToast('رابط المشاركة: ' + baseUrl);
+    }
+
+    function renderQuestionEditorRows() {
+      const list = document.getElementById('questionEditorList');
+      const qs = appState.contest.questions || [];
+      list.innerHTML = qs
+        .map((q, idx) => {
+          const qType = q.type === 'choice' ? 'choice' : 'text';
+          const optsVal = Array.isArray(q.options) ? q.options.join('، ') : '';
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-800">سؤال رقم ${idx + 1}</span>
+                <div class="flex items-center gap-2">
+                  <select data-q-id="${escapeHtml(q.id)}" data-field="type" onchange="toggleQuestionTypeRow('${escapeHtml(q.id)}', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold">
+                    <option value="text" ${qType === 'text' ? 'selected' : ''}>إجابة نصية</option>
+                    <option value="choice" ${qType === 'choice' ? 'selected' : ''}>اختيارات متعددة</option>
+                  </select>
+                  ${
+                    qs.length > 1
+                      ? `<button type="button" onclick="removeQuestionRow('${escapeHtml(q.id)}')" class="text-xs font-bold text-rose-600 hover:underline">حذف السؤال</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+              <input type="text" data-q-id="${escapeHtml(q.id)}" data-field="text" value="${escapeHtml(q.text)}" required placeholder="اكتب نص السؤال..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              <div id="optsWrap_${escapeHtml(q.id)}" class="${qType === 'choice' ? '' : 'hidden'}">
+                <input type="text" data-q-id="${escapeHtml(q.id)}" data-field="optionsText" value="${escapeHtml(optsVal)}" placeholder="الاختيارات مفصولة بفاصلة (مثال: اختيار 1، اختيار 2، اختيار 3)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs" />
+              </div>
+              <input type="text" data-q-id="${escapeHtml(q.id)}" data-field="correctAnswer" value="${escapeHtml(q.correctAnswer || '')}" placeholder="الإجابة الصحيحة للحصر التلقائي (اتركه فارغاً إذا كان السؤال مفتوحاً/استطلاعياً)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleQuestionTypeRow(qId, newType) {
+      const target = (appState.contest.questions || []).find((q) => q.id === qId);
+      if (target) target.type = newType;
+      const wrap = document.getElementById(`optsWrap_${qId}`);
+      if (wrap) wrap.classList.toggle('hidden', newType !== 'choice');
+    }
+
+    function addQuestionRow(presetText = '', presetAnswer = '', presetType = 'text', presetOptions = []) {
+      appState.contest.questions.push({
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type: presetType,
+        text: presetText,
+        options: presetOptions,
+        correctAnswer: presetAnswer
+      });
+      renderQuestionEditorRows();
+    }
+
+    function removeQuestionRow(qId) {
+      if ((appState.contest.questions || []).length <= 1) return;
+      appState.contest.questions = appState.contest.questions.filter((q) => q.id !== qId);
+      renderQuestionEditorRows();
+    }
+
+    function generateAutoSampleQuestion() {
+      const bank = [
+        { text: 'ما أطول نهر في قارة أفريقيا؟', ans: 'النيل', type: 'choice', options: ['النيل', 'الكونغو', 'النيجر', 'زامبيزي'] },
+        { text: 'كم عدد أيام السنة الكبيسة؟', ans: '366', type: 'text', options: [] },
+        { text: 'ما أسرع حيوان بري؟', ans: 'الفهد', type: 'choice', options: ['الفهد', 'الغزال', 'الأسد', 'النعامة'] },
+        { text: 'ما عاصمة مصر؟', ans: 'القاهرة', type: 'text', options: [] }
+      ];
+      const pick = bank[Math.floor(Math.random() * bank.length)];
+      addQuestionRow(pick.text, pick.ans, pick.type, pick.options);
+      showToast('تمت إضافة سؤال مقترح؛ يمكنك تعديله بحرية');
+    }
+
+    function saveContestConfig(e) {
+      e.preventDefault();
+      const qInputs = document.querySelectorAll('#questionEditorList [data-q-id]');
+      const mapById = new Map();
+      qInputs.forEach((el) => {
+        const id = el.getAttribute('data-q-id');
+        const field = el.getAttribute('data-field');
+        if (!mapById.has(id)) mapById.set(id, { id, type: 'text', text: '', optionsText: '', correctAnswer: '' });
+        mapById.get(id)[field] = el.value;
+      });
+
+      const updatedQuestions = Array.from(mapById.values())
+        .filter((q) => (q.text || '').trim().length > 0)
+        .map((q) => {
+          const parsedOptions = (q.optionsText || '')
+            .split(/[,،\n]+/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return {
+            id: q.id,
+            type: q.type === 'choice' && parsedOptions.length > 0 ? 'choice' : 'text',
+            text: q.text.trim(),
+            options: parsedOptions,
+            correctAnswer: (q.correctAnswer || '').trim()
+          };
+        });
+
+      if (updatedQuestions.length === 0) {
+        showToast('أضف سؤالاً واحداً على الأقل', 'error');
+        return;
+      }
+
+      appState.contest.title = document.getElementById('cfgRoundTitle').value.trim();
+      appState.contest.frequency = document.getElementById('cfgFrequency').value;
+      appState.contest.startTime = document.getElementById('cfgStartTime').value;
+      appState.contest.announceTime = document.getElementById('cfgAnnounceTime').value;
+      appState.contest.autoRenew = document.getElementById('cfgAutoRenew').checked;
+      appState.contest.questions = updatedQuestions;
+
+      // إعادة تقييم المشاركات الحالية وفق الأسئلة والإجابات المحدثة
+      appState.entries = (appState.entries || []).map((entry) => {
+        const res = evaluateAnswers(entry.answers || []);
+        return { ...entry, isCorrect: res.isCorrect, scoreText: res.scoreText };
+      });
+
+      persistState();
+      renderAdminView();
+      showToast('تم حفظ إعدادات المسابقة وتحديث حصر الإجابات');
+    }
+
+    /**
+     * فرز الأسماء وعرض الجدول في الإدارة
+     */
+    function renderAdminEntriesTable() {
+      const stats = analyzeEntries();
+      const filterMode = document.getElementById('entriesFilterSelect').value;
+      const sortMode = document.getElementById('entriesSortSelect').value;
+      const query = normalizeArabicText(document.getElementById('entriesSearchInput').value || '');
+
+      let rows = [];
+      if (filterMode === 'correct_only') rows = [...stats.correctValid];
+      else if (filterMode === 'duplicates') rows = [...stats.duplicates];
+      else if (filterMode === 'all_raw') rows = [...stats.raw];
+      else rows = [...stats.uniqueValid];
+
+      if (query) {
+        rows = rows.filter(
+          (r) =>
+            normalizeArabicText(r.name).includes(query) ||
+            normalizeArabicText(r.contact).includes(query)
+        );
+      }
+
+      if (sortMode === 'name_asc') {
+        rows.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      } else if (sortMode === 'correct_first') {
+        rows.sort((a, b) => Number(b.isCorrect) - Number(a.isCorrect));
+      } else {
+        rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      const tbody = document.getElementById('adminEntriesBody');
+      const emptyEl = document.getElementById('emptyEntriesNotice');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = rows
+        .map((r, index) => {
+          const isDup = r.reason || filterMode === 'duplicates';
+          const statusBadge = isDup
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">مكرر / ممنوع</span>'
+            : r.isCorrect
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">صحيح</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">غير مطابق</span>';
+
+          const ansPreview = (r.answers || []).join(' | ') || '-';
+          const commentNote = r.comment ? ` • رأي: ${r.comment}` : '';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-bold text-slate-500">${index + 1}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(r.contact || 'غير محدد')}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700">${escapeHtml(ansPreview + commentNote)} <span class="text-slate-400">(${escapeHtml(r.scoreText || '')})</span></td>
+              <td class="py-2.5 px-3">${statusBadge}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button onclick="removeEntryById('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function removeEntryById(id) {
+      appState.entries = (appState.entries || []).filter((e) => e.id !== id);
+      persistState();
+      renderAdminView();
+      showToast('تم حذف المشاركة');
+    }
+
+    /**
+     * القرعة العلنية وإعلان الفائز بشفافية
+     */
+    let raffleInterval = null;
+    function runPublicRaffle() {
+      if (raffleInterval) return;
+      const stats = analyzeEntries();
+      const includeAllValid = document.getElementById('raffleAllValidCheckbox').checked;
+      const pool = includeAllValid ? stats.uniqueValid : stats.correctValid;
+
+      if (pool.length === 0) {
+        showToast(
+          includeAllValid
+            ? 'لا يوجد مشتركون فعليون لإجراء القرعة'
+            : 'لا توجد إجابات صحيحة مسجلة بعد؛ يمكنك تفعيل إشراك كل المشتركين الفعليين',
+          'error'
+        );
+        return;
+      }
+
+      const roller = document.getElementById('raffleRollerText');
+      const audit = document.getElementById('raffleAuditDetails');
+      roller.classList.add('raffle-spin');
+      audit.textContent = `جاري السحب العلني بين ${pool.length} مؤهل...`;
+
+      let ticks = 0;
+      raffleInterval = setInterval(() => {
+        const temp = pool[Math.floor(Math.random() * pool.length)];
+        roller.textContent = `🎲 ${temp.name}`;
+        ticks++;
+
+        if (ticks >= 16) {
+          clearInterval(raffleInterval);
+          raffleInterval = null;
+          roller.classList.remove('raffle-spin');
+
+          const winnerEntry = pool[Math.floor(Math.random() * pool.length)];
+          const announcedAt = new Date().toLocaleString('ar-EG');
+
+          appState.winner = {
+            name: winnerEntry.name,
+            contact: winnerEntry.contact || '',
+            announcedAt,
+            totalEntries: stats.raw.length,
+            uniqueCount: stats.uniqueValid.length,
+            correctCount: stats.correctValid.length,
+            poolSize: pool.length
+          };
+
+          persistState();
+          roller.textContent = `🏆 الفائز: ${winnerEntry.name}`;
+          audit.textContent =
+            `إجمالي المحاولات: ${stats.raw.length} • الفعليون: ${stats.uniqueValid.length} • الصحيحة: ${stats.correctValid.length} • ${announcedAt}`;
+          showToast(`تم إعلان الفائز: ${winnerEntry.name}`);
+        }
+      }, 110);
+    }
+
+    /**
+     * إضافة وحذف فقرات النسخ واللصق للتسلية والمعرفة
+     */
+    async function quickPasteEntertainment() {
+      const ta = document.getElementById('entContentTextarea');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = await navigator.clipboard.readText();
+          if (txt) {
+            ta.value = txt;
+            showToast('تم لصق النص من الحافظة');
+            return;
+          }
+        }
+      } catch {
+        // fallback للصق اليدوي
+      }
+      ta.focus();
+      showToast('الصق النص داخل الخانة مباشرة', 'info');
+    }
+
+    function addEntertainmentItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('entTitleInput').value.trim();
+      const category = document.getElementById('entCategorySelect').value;
+      const content = document.getElementById('entContentTextarea').value.trim();
+      if (!title || !content) return;
+
+      appState.entertainment.unshift({
+        id: 'ent_' + Date.now(),
+        title,
+        category,
+        content
+      });
+
+      persistState();
+      e.target.reset();
+      renderAdminEntertainmentList();
+      showToast('تمت إضافة الفقرة إلى ركن التسلية والمعرفة');
+    }
+
+    function deleteEntertainmentItem(id) {
+      appState.entertainment = (appState.entertainment || []).filter((x) => x.id !== id);
+      persistState();
+      renderAdminEntertainmentList();
+      showToast('تم حذف الفقرة');
+    }
+
+    function renderAdminEntertainmentList() {
+      const box = document.getElementById('adminEntertainmentList');
+      const items = appState.entertainment || [];
+      if (items.length === 0) {
+        box.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">لا توجد فقرات مضافة بعد.</div>';
+        return;
+      }
+      box.innerHTML = items
+        .map((it) => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">${escapeHtml(it.category)}</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-900 mr-1">${escapeHtml(it.title)}</span>
+            </div>
+            <button onclick="deleteEntertainmentItem('${escapeHtml(it.id)}')" class="text-xs font-bold text-rose-600 hover:underline shrink-0">حذف</button>
+          </div>
+        `)
+        .join('');
+    }
+
+    /**
+     * حفظ الرقم السري والربط السحابي
+     */
+    function saveSecuritySettings(e) {
+      e.preventDefault();
+      appState.platformTitle = document.getElementById('cfgPlatformTitle').value.trim() || PLATFORM_DEFAULT_TITLE;
+      appState.adminPin = document.getElementById('cfgAdminPin').value.trim() || '1234';
+      persistState();
+      applyPlatformTitle();
+      showToast('تم حفظ العنوان والرقم السري');
+    }
+
+    async function connectFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      if (!raw) {
+        showToast('الصق إعدادات Firebase JSON أولاً', 'error');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!window.__firebaseBridge) {
+          showToast('مكتبة الربط السحابي لم تُحمّل بعد، حاول مجدداً', 'error');
+          return;
+        }
+        if (cloudClient && cloudClient.unsubscribe) cloudClient.unsubscribe();
+
+        cloudClient = await window.__firebaseBridge.connect(parsed, applyRemoteState, false);
+
+        localStorage.setItem(KEYS.FB_CONFIG, raw);
+        await cloudClient.save(appState);
+        updateCloudBadge(true, cloudClient.userId);
+        showToast('تم الربط السحابي ومزامنة البيانات بنجاح');
+      } catch (err) {
+        console.error(err);
+        showToast('صيغة JSON غير صحيحة أو تعذر الاتصال بـ Firebase', 'error');
+      }
+    }
+
+    function disconnectFirebaseConfig() {
+      if (cloudClient && cloudClient.unsubscribe) cloudClient.unsubscribe();
+      cloudClient = null;
+      localStorage.removeItem(KEYS.FB_CONFIG);
+      updateCloudBadge(false);
+      showToast('تم الفصل والعودة للتخزين المحلي السريع');
+    }
+
+    function updateCloudBadge(connected, userId = '') {
+      const badge = document.getElementById('cloudStatusBadge');
+      const uidBox = document.getElementById('cloudUserIdBox');
+      const uidText = document.getElementById('cloudUserIdText');
+      if (connected) {
+        badge.textContent = 'متصل سحابياً (مباشر)';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        if (uidBox && uidText && userId) {
+          uidText.textContent = userId;
+          uidBox.classList.remove('hidden');
+        }
+      } else {
+        badge.textContent = 'تخزين محلي سريع';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
+        if (uidBox) uidBox.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      checkAutoRenewalIfNeeded();
+      renderPublicView();
+      if (isAdminUnlocked && !document.getElementById('adminSection').classList.contains('hidden')) {
+        renderAdminView();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (isAdminUnlocked) {
+        document.getElementById('adminLockBadge').textContent = '🔓';
+      }
+      renderAll();
+      setInterval(() => {
+        checkAutoRenewalIfNeeded();
+        updateCountdownClock();
+      }, 1000);
+
+      const savedFb = localStorage.getItem(KEYS.FB_CONFIG);
+      const envFb = window.__firebaseBridge && window.__firebaseBridge.getEnvConfig ? window.__firebaseBridge.getEnvConfig() : null;
+
+      if (savedFb) {
+        document.getElementById('firebaseConfigInput').value = savedFb;
+        try {
+          const parsed = JSON.parse(savedFb);
+          if (window.__firebaseBridge) {
+            cloudClient = await window.__firebaseBridge.connect(parsed, applyRemoteState, false);
+            updateCloudBadge(true, cloudClient.userId);
+          }
+        } catch {
+          updateCloudBadge(false);
+        }
+      } else if (envFb && window.__firebaseBridge) {
+        try {
+          cloudClient = await window.__firebaseBridge.connect(envFb, applyRemoteState, true);
+          updateCloudBadge(true, cloudClient.userId);
+        } catch (err) {
+          console.error('Env cloud init error:', err);
+          updateCloudBadge(false);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
